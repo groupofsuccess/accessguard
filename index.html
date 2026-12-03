@@ -12,7 +12,7 @@ h1{font-size:24px;line-height:1.25;margin:11px 0}.tag{font-size:12px;font-weight
 p{font-size:14px;line-height:1.55;color:#536776}.hint{font-size:12px;color:#61788a}.field{margin-top:20px}label{font-weight:650;display:block;margin-bottom:9px;font-size:14px}
 input{width:100%;padding:13px;border:1px solid #becbd8;border-radius:11px;font-size:15px;font-family:ui-monospace,monospace}button,.action{width:100%;display:block;text-align:center;background:#1769b3;color:#fff;font-weight:750;padding:14px;border:0;border-radius:11px;text-decoration:none;font-size:15px;cursor:pointer}button:disabled{background:#abb9c5;cursor:wait}
 #confirm{margin-top:12px}.error{background:#ffeef0;color:#9a2035;border-radius:10px;padding:12px;margin:12px 0}.alert{background:#eff6ff;border-radius:11px;padding:12px;margin:12px 0}.card{border:1px solid #dce6ed;border-radius:14px;padding:15px;margin-top:12px}.card h2{margin:0;font-size:16px}.status{font-size:12px;font-weight:700;margin:8px 0 12px;color:#667888}.status.good{color:#167347}.status.bad{color:#a33e3e}.status.wait{color:#88621b}
-.action.secondary{background:#fff;border:1px solid #aec6df;color:#175e9d}.action.done{background:#dff4e8;color:#1c744a;pointer-events:none}.action{margin-top:10px}
+.action.done{background:#dff4e8;color:#1c744a;pointer-events:none}.action{margin-top:10px}
 .progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-size:13px;color:#526a7b;font-weight:650}.progress-pct{color:#1769b3;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .progress{height:12px;background:#e1e7ed;border-radius:100px;overflow:hidden;margin:9px 0 9px}.progress>div{height:100%;background:linear-gradient(100deg,#168b66,#31c399,#168b66);background-size:200% 100%;width:0;transition:width .55s ease;position:relative}.progress>div.loading{animation:flow 2.2s linear infinite}
 @keyframes flow{from{background-position:200% 0}to{background-position:0 0}}
@@ -49,10 +49,6 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
 #joinPortal .action.done{background:#dff4e8;color:#1c744a}
 .back-home{width:auto;background:transparent;border:0;color:#8a334d;padding:3px 0 14px;font-size:12px;text-align:left;font-weight:650;cursor:pointer}
 #joinPortal .progress-pct{color:#9b2746}
-#joinPortal .telegram-fallback{margin-top:12px;padding:12px;border:1px solid #e9dce2;background:#fcf9fa;border-radius:13px}
-#joinPortal .telegram-fallback .action{margin-top:0;font-size:12px;padding:11px}
-#joinPortal button.telegram-copy{background:#fff;color:#78253c;border:1px solid #dabdc7;margin-top:9px;padding:11px;font-size:12px}
-#joinPortal .telegram-fallback .unlock-note{margin-top:9px;line-height:1.55}
 @media(max-width:430px){.portal-home{padding:23px 19px}.portal-option{padding:15px}main#joinPortal{padding:20px}}
 </style>
 </head>
@@ -106,12 +102,6 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
     </div>
     <div class="unlock">
       <a id="viewTelegram" class="action locked" aria-disabled="true" tabindex="-1">🔒 Lihat Telegram — Menunggu 100%</a>
-      <div id="telegramFallback" class="telegram-fallback" hidden>
-        <a id="telegramWebLink" class="action secondary" href="https://t.me/c/4313656558/74/75" target="_blank" rel="noopener noreferrer">Buka pautan mesej biasa</a>
-        <button id="copyTelegramLink" class="telegram-copy" type="button">Salin pautan mesej</button>
-        <p class="unlock-note" id="telegramFallbackNote">Jika aplikasi membuka perbualan terakhir, salin pautan dan buka terus melalui Telegram. Ketersediaan mesej bergantung pada akses kumpulan dan sokongan Telegram pada peranti.</p>
-        <p id="telegramCopyStatus" class="unlock-note" role="status" aria-live="polite" hidden></p>
-      </div>
       <p id="unlockHint" class="unlock-note">Lengkapkan permohonan Vault untuk mengaktifkan butang.</p>
     </div>
   </section>
@@ -124,10 +114,7 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
   const $=id=>document.getElementById(id);
   const pattern=/^(?:RG-[A-HJ-NP-Z2-9]{8}-[A-HJ-NP-Z2-9]{8}|JOIN-[0-9A-F]{12}-[0-9A-F]{12})$/;
   let activeToken='', groupInvite='', polling=false, timer=null;
-  // Telegram supports the native privatepost deep link for private-group messages.
-  // If the OS or Telegram cannot resolve it, the original HTTPS message link
-  // remains available as a manually opened or copyable fallback.
-  const TELEGRAM_MESSAGE_URL='https://t.me/c/4313656558/74/75';
+  // Kaedah asal yang telah berjaya diuji oleh pengguna. Jangan ubah.
   const TELEGRAM_NATIVE_URL='tg://privatepost?channel=4313656558&post=75&thread=74';
   function validInvite(url){return /^https:\/\/(t\.me|telegram\.me)\//i.test(String(url||''));}
   function setError(msg){$('error').textContent=msg||'Berlaku ralat. Cuba semula.';$('error').hidden=false;}
@@ -177,18 +164,6 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
     });
   }
   function friendlyError(err){return String(err&&err.message||'Sambungan gagal. Cuba semula.');}
-  $('copyTelegramLink').addEventListener('click',async()=>{
-    if($('telegramFallback').hidden || !$('viewTelegram').classList.contains('unlocked'))return;
-    const status=$('telegramCopyStatus');status.hidden=false;
-    try{
-      if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error('clipboard unavailable');
-      await navigator.clipboard.writeText(TELEGRAM_MESSAGE_URL);
-      status.textContent='Pautan mesej telah disalin. Tampal pautan itu dalam perbualan Telegram dan tekan untuk membuka mesej.';
-    }catch(_){
-      status.textContent='Salin pautan ini secara manual: '+TELEGRAM_MESSAGE_URL;
-    }
-  });
-
   function showLink(token,group){
     if(!validInvite(group)){setError('Pautan Telegram tidak sah. Hubungi Leader.');return;}
     $('portalHome').hidden=true;$('joinPortal').hidden=false;
@@ -234,7 +209,6 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
     const view=$('viewTelegram');
     if(out.completed){
       view.href=TELEGRAM_NATIVE_URL; // Cuba buka terus mesej dalam Topic 74.
-      $('telegramFallback').hidden=false;
       view.className='action unlocked';
       view.removeAttribute('aria-disabled');
       view.removeAttribute('tabindex');
@@ -245,8 +219,6 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
       clearInterval(timer);timer=null;
     }else{
       view.removeAttribute('href');
-      $('telegramFallback').hidden=true;
-      $('telegramCopyStatus').hidden=true;
       view.className='action locked';
       view.setAttribute('aria-disabled','true');
       view.setAttribute('tabindex','-1');
