@@ -49,6 +49,10 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
 #joinPortal .action.done{background:#dff4e8;color:#1c744a}
 .back-home{width:auto;background:transparent;border:0;color:#8a334d;padding:3px 0 14px;font-size:12px;text-align:left;font-weight:650;cursor:pointer}
 #joinPortal .progress-pct{color:#9b2746}
+#joinPortal .telegram-fallback{margin-top:12px;padding:12px;border:1px solid #e9dce2;background:#fcf9fa;border-radius:13px}
+#joinPortal .telegram-fallback .action{margin-top:0;font-size:12px;padding:11px}
+#joinPortal button.telegram-copy{background:#fff;color:#78253c;border:1px solid #dabdc7;margin-top:9px;padding:11px;font-size:12px}
+#joinPortal .telegram-fallback .unlock-note{margin-top:9px;line-height:1.55}
 @media(max-width:430px){.portal-home{padding:23px 19px}.portal-option{padding:15px}main#joinPortal{padding:20px}}
 </style>
 </head>
@@ -102,6 +106,12 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
     </div>
     <div class="unlock">
       <a id="viewTelegram" class="action locked" aria-disabled="true" tabindex="-1">🔒 Lihat Telegram — Menunggu 100%</a>
+      <div id="telegramFallback" class="telegram-fallback" hidden>
+        <a id="telegramWebLink" class="action secondary" href="https://t.me/c/4313656558/74/75" target="_blank" rel="noopener noreferrer">Buka pautan mesej biasa</a>
+        <button id="copyTelegramLink" class="telegram-copy" type="button">Salin pautan mesej</button>
+        <p class="unlock-note" id="telegramFallbackNote">Jika aplikasi membuka perbualan terakhir, salin pautan dan buka terus melalui Telegram. Ketersediaan mesej bergantung pada akses kumpulan dan sokongan Telegram pada peranti.</p>
+        <p id="telegramCopyStatus" class="unlock-note" role="status" aria-live="polite" hidden></p>
+      </div>
       <p id="unlockHint" class="unlock-note">Lengkapkan permohonan Vault untuk mengaktifkan butang.</p>
     </div>
   </section>
@@ -114,6 +124,11 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
   const $=id=>document.getElementById(id);
   const pattern=/^(?:RG-[A-HJ-NP-Z2-9]{8}-[A-HJ-NP-Z2-9]{8}|JOIN-[0-9A-F]{12}-[0-9A-F]{12})$/;
   let activeToken='', groupInvite='', polling=false, timer=null;
+  // Telegram supports the native privatepost deep link for private-group messages.
+  // If the OS or Telegram cannot resolve it, the original HTTPS message link
+  // remains available as a manually opened or copyable fallback.
+  const TELEGRAM_MESSAGE_URL='https://t.me/c/4313656558/74/75';
+  const TELEGRAM_NATIVE_URL='tg://privatepost?channel=4313656558&post=75&thread=74';
   function validInvite(url){return /^https:\/\/(t\.me|telegram\.me)\//i.test(String(url||''));}
   function setError(msg){$('error').textContent=msg||'Berlaku ralat. Cuba semula.';$('error').hidden=false;}
   function prefill(raw){const t=String(raw||'').trim().toUpperCase();if(!pattern.test(t))return false;$('portalHome').hidden=true;$('joinPortal').hidden=false;$('token').value=t;$('intro').textContent='Token sudah diisi. Tekan Sahkan token untuk meneruskan.';return true;}
@@ -162,6 +177,17 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
     });
   }
   function friendlyError(err){return String(err&&err.message||'Sambungan gagal. Cuba semula.');}
+  $('copyTelegramLink').addEventListener('click',async()=>{
+    if($('telegramFallback').hidden || !$('viewTelegram').classList.contains('unlocked'))return;
+    const status=$('telegramCopyStatus');status.hidden=false;
+    try{
+      if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error('clipboard unavailable');
+      await navigator.clipboard.writeText(TELEGRAM_MESSAGE_URL);
+      status.textContent='Pautan mesej telah disalin. Tampal pautan itu dalam perbualan Telegram dan tekan untuk membuka mesej.';
+    }catch(_){
+      status.textContent='Salin pautan ini secara manual: '+TELEGRAM_MESSAGE_URL;
+    }
+  });
 
   function showLink(token,group){
     if(!validInvite(group)){setError('Pautan Telegram tidak sah. Hubungi Leader.');return;}
@@ -207,17 +233,20 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
     $('tip').hidden=!!out.completed;
     const view=$('viewTelegram');
     if(out.completed){
-      view.href='https://t.me/c/4313656558/74/75'; // Buka mesej Telegram Vault selepas keahlian disahkan.
+      view.href=TELEGRAM_NATIVE_URL; // Cuba buka terus mesej dalam Topic 74.
+      $('telegramFallback').hidden=false;
       view.className='action unlocked';
       view.removeAttribute('aria-disabled');
       view.removeAttribute('tabindex');
-      view.setAttribute('target','_top');
+      view.setAttribute('target','_self'); // Navigasi terus dari halaman GitHub, bukan paksa buka tab Telegram terakhir.
       view.textContent='✓ Lihat Telegram';
       $('unlockHint').textContent='Keahlian diluluskan. Tekan untuk membuka Telegram.';
       $('groupLink').hidden=true;
       clearInterval(timer);timer=null;
     }else{
       view.removeAttribute('href');
+      $('telegramFallback').hidden=true;
+      $('telegramCopyStatus').hidden=true;
       view.className='action locked';
       view.setAttribute('aria-disabled','true');
       view.setAttribute('tabindex','-1');
