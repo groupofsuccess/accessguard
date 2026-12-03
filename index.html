@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#162b3a;background:#f4f7fa;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;padding:18px}main{max-width:490px;margin:26px auto;background:#fff;border:1px solid #e0e9ef;border-radius:20px;padding:24px;box-shadow:0 12px 38px #12283b14}
+h1{font-size:24px;line-height:1.25;margin:11px 0}.tag{font-size:12px;font-weight:800;background:#e8f4ff;color:#145e99;display:inline-block;border-radius:20px;padding:8px 12px}
+p{font-size:14px;line-height:1.55;color:#536776}.hint{font-size:12px;color:#61788a}.field{margin-top:20px}label{font-weight:650;display:block;margin-bottom:9px;font-size:14px}
+input{width:100%;padding:13px;border:1px solid #becbd8;border-radius:11px;font-size:15px;font-family:ui-monospace,monospace}button,.action{width:100%;display:block;text-align:center;background:#1769b3;color:#fff;font-weight:750;padding:14px;border:0;border-radius:11px;text-decoration:none;font-size:15px;cursor:pointer}button:disabled{background:#abb9c5;cursor:wait}
+#confirm{margin-top:12px}.error{background:#ffeef0;color:#9a2035;border-radius:10px;padding:12px;margin:12px 0}.alert{background:#eff6ff;border-radius:11px;padding:12px;margin:12px 0}.card{border:1px solid #dce6ed;border-radius:14px;padding:15px;margin-top:12px}.card h2{margin:0;font-size:16px}.status{font-size:12px;font-weight:700;margin:8px 0 12px;color:#667888}.status.good{color:#167347}.status.bad{color:#a33e3e}.status.wait{color:#88621b}
+.action.secondary{background:#fff;border:1px solid #aec6df;color:#175e9d}.action.done{background:#dff4e8;color:#1c744a;pointer-events:none}.action{margin-top:10px}
+.progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;font-size:13px;color:#526a7b;font-weight:650}.progress-pct{color:#1769b3;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.progress{height:12px;background:#e1e7ed;border-radius:100px;overflow:hidden;margin:9px 0 9px}.progress>div{height:100%;background:linear-gradient(100deg,#168b66,#31c399,#168b66);background-size:200% 100%;width:0;transition:width .55s ease;position:relative}.progress>div.loading{animation:flow 2.2s linear infinite}
+@keyframes flow{from{background-position:200% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.progress>div{transition:none}.progress>div.loading{animation:none}}
+#count{font-size:12px;color:#597083;margin-bottom:17px}.complete{padding:16px;background:#e5f7ec;border-radius:14px;text-align:center;margin-top:16px}.complete h2{font-size:19px;color:#176641;margin:0}.complete p{margin:9px 0 0}.unlock{margin-top:18px}.unlock .action.locked{background:#c4cbd2;color:#fff;cursor:not-allowed;pointer-events:none}.unlock .action.unlocked{background:#17804f;color:#fff}.unlock-note{font-size:12px;text-align:center;margin:9px 0 0;color:#71818e}.muted{color:#71818e;font-size:12px;margin-top:18px}
+[hidden]{display:none!important}
+
+/* v0.6 — Pintu masuk tetap ke Vault; aliran token V5 kekal. */
+body{background:#f8f6f7;color:#26212a;padding:20px 14px}
+.portal-home{width:min(480px,100%);margin:clamp(14px,5vh,46px) auto;background:#fff;border:1px solid #eadfe3;border-radius:22px;box-shadow:0 14px 42px rgba(80,31,45,.075);padding:29px 26px 27px}
+.portal-brand{display:flex;gap:10px;align-items:center;margin-bottom:26px}
+.portal-monogram{background:#a51f36;color:#fff;font-weight:850;font-size:13px;display:grid;place-items:center;width:39px;height:39px;border-radius:11px;letter-spacing:.04em}
+.portal-brand-copy{display:grid;gap:2px}.portal-brand-copy strong{font-size:12px;letter-spacing:.11em;color:#711e34}.portal-brand-copy span{font-size:11px;color:#837781}
+.portal-eyebrow{display:block;color:#9b324c;letter-spacing:.12em;text-transform:uppercase;font-weight:750;font-size:11px}
+.portal-home h1{font-size:clamp(25px,5vw,31px);letter-spacing:-.045em;line-height:1.16;margin:9px 0 13px}
+.portal-lead{font-size:13.5px;line-height:1.7;color:#695e69;margin:0 0 26px}
+.portal-option{border-radius:16px;padding:18px;border:1px solid #efe3e7;background:#fff}
+.portal-option.primary{background:#fcf7f9;border-color:#ecd5dd}
+.portal-option-label{display:block;font-weight:750;color:#332730;font-size:14px;margin:0 0 5px}
+.portal-option-desc{font-size:12.5px;line-height:1.6;color:#776873;margin:0 0 15px}
+.portal-cta{display:flex;width:100%;justify-content:center;align-items:center;text-align:center;gap:9px;border-radius:11px;padding:14px 13px;font-size:14px;font-weight:760;text-decoration:none;border:1px solid #a51f36;color:#fff;background:#a51f36;min-height:47px;cursor:pointer}
+.portal-cta:hover:not(.disabled){filter:brightness(.95)}
+.portal-cta.secondary{background:#fff;color:#78253c;border-color:#dabdc7}
+.portal-cta.disabled{background:#e7dde1;border-color:#e7dde1;color:#877b81;cursor:not-allowed;pointer-events:none}
+.portal-feedback{font-size:11.5px;color:#746773;line-height:1.55;margin:10px 0 0}
+.portal-separator{text-align:center;color:#93818a;font-size:11px;margin:18px 0;display:flex;align-items:center;gap:12px}
+.portal-separator:before,.portal-separator:after{content:'';display:block;height:1px;background:#eee4e8;flex:1}
+.portal-footnote{text-align:center;font-size:11.5px;color:#928791;line-height:1.65;margin:18px 4px 0}
+main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow:0 12px 37px #55213510}
+#joinPortal .tag{background:#faedf1;color:#902542}
+#joinPortal button:not(.back-home){background:#a51f36}
+#joinPortal #groupLink{background:#a51f36}
+#joinPortal .action.unlocked{background:#16804f}
+#joinPortal .action.done{background:#dff4e8;color:#1c744a}
+.back-home{width:auto;background:transparent;border:0;color:#8a334d;padding:3px 0 14px;font-size:12px;text-align:left;font-weight:650;cursor:pointer}
+#joinPortal .progress-pct{color:#9b2746}
+@media(max-width:430px){.portal-home{padding:23px 19px}.portal-option{padding:15px}main#joinPortal{padding:20px}}
+</style>
+</head>
+<body>
+<section id="portalHome" class="portal-home" aria-labelledby="portalTitle">
+  <div class="portal-brand">
+    <div class="portal-monogram" aria-hidden="true">RG</div>
+    <div class="portal-brand-copy"><strong>RG PRIVATE ACCESS</strong><span>Rich Group · Member Access</span></div>
+  </div>
+  <span class="portal-eyebrow">Akses Telegram</span>
+  <h1 id="portalTitle">Sales &amp; Marketing Vault</h1>
+  <p class="portal-lead">Ruang eksklusif ahli Rich Group. Pilih cara untuk membuka Vault mengikut status keahlian anda.</p>
+  <section class="portal-option primary" aria-label="Ahli sedia ada">
+    <strong class="portal-option-label">Sudah menjadi ahli?</strong>
+    <p class="portal-option-desc">Buka terus Sales &amp; Marketing Vault menggunakan akaun Telegram yang telah menjadi ahli.</p>
+    <a id="memberLink" class="portal-cta disabled" aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer">Buka Telegram Vault</a>
+    <p class="portal-feedback" id="memberStatus" role="status" aria-live="polite">Menyediakan pautan ahli…</p>
+  </section>
+  <div class="portal-separator">ATAU</div>
+  <section class="portal-option" aria-label="Ejen baharu">
+    <strong class="portal-option-label">Belum pernah menyertai Vault?</strong>
+    <p class="portal-option-desc">Gunakan Token Code yang diberikan oleh Leader untuk memohon akses.</p>
+    <button class="portal-cta secondary" type="button" id="startOnboard">Aktifkan Akses Baharu</button>
+  </section>
+  <p class="portal-footnote">Akses ke kumpulan peribadi hanya untuk ahli yang diluluskan. Pengguna baharu tetap memerlukan Token Code.</p>
+</section>
+<main id="joinPortal" hidden>
+  <button type="button" class="back-home" id="backHome">← Kembali ke halaman utama</button>
+  <span class="tag">🔐 VAULT ACCESS</span>
+  <h1 id="title">Sahkan akses Vault</h1>
+  <p id="intro">Token disediakan oleh Leader. Selepas pengesahan, mohon masuk ke Sales & Marketing Vault.</p>
+  <form id="entry">
+    <div class="field"><label for="token">Token Code</label>
+    <input id="token" autocomplete="off" spellcheck="false" maxlength="30" required placeholder="RG-XXXXXXXX-XXXXXXXX" value=""></div>
+    <button type="submit" id="confirm">Sahkan token</button>
+  </form>
+  <div id="error" class="error" role="alert" hidden></div>
+  <section id="vault" hidden aria-live="polite">
+    <div class="alert" id="tip">✅ Token disahkan. Mohon masuk ke Sales & Marketing Vault.</div>
+    <div class="progress-head"><span>Kemajuan akses Vault</span><strong id="percent" class="progress-pct">0%</strong></div>
+    <div id="progress" class="progress" role="progressbar" aria-label="Kemajuan akses Vault" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar"></div></div>
+    <div id="count">0/1 permohonan diterima • Butang aktif pada 100%</div>
+    <div class="card"><h2>Sales &amp; Marketing Vault</h2>
+      <div id="groupStatus" class="status wait">⏳ Menunggu permohonan</div>
+      <a id="groupLink" class="action" target="_blank" rel="noopener noreferrer">Buka Sales &amp; Marketing Vault</a>
+    </div>
+    <p id="requestHint" class="hint">Selepas menekan Request to Join di Telegram, kembali ke halaman ini. Status akan disemak secara automatik (kira-kira setiap 8 saat semasa halaman dibuka).</p>
+    <div id="complete" class="complete" hidden>
+      <h2>✅ Akses Vault diluluskan!</h2>
+      <p>Keahlian Sales &amp; Marketing Vault telah disahkan.</p>
+    </div>
+    <div class="unlock">
+      <a id="viewTelegram" class="action locked" aria-disabled="true" tabindex="-1">🔒 Lihat Telegram — Menunggu 100%</a>
+      <p id="unlockHint" class="unlock-note">Lengkapkan permohonan Vault untuk mengaktifkan butang.</p>
+    </div>
+  </section>
+  <p id="vaultNote" class="muted">Token sekali guna. Hanya satu akaun Telegram boleh menggunakan pautan ini untuk memohon masuk ke Vault.</p>
+</main>
+<script src="config.js"></script>
+<script>
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const pattern=/^(?:RG-[A-HJ-NP-Z2-9]{8}-[A-HJ-NP-Z2-9]{8}|JOIN-[0-9A-F]{12}-[0-9A-F]{12})$/;
+  let activeToken='', groupInvite='', polling=false, timer=null;
+  function validInvite(url){return /^https:\/\/(t\.me|telegram\.me)\//i.test(String(url||''));}
+  function setError(msg){$('error').textContent=msg||'Berlaku ralat. Cuba semula.';$('error').hidden=false;}
+  function prefill(raw){const t=String(raw||'').trim().toUpperCase();if(!pattern.test(t))return false;$('portalHome').hidden=true;$('joinPortal').hidden=false;$('token').value=t;$('intro').textContent='Token sudah diisi. Tekan Sahkan token untuk meneruskan.';return true;}
+  // GitHub Pages: token boleh datang daripada #token= (disyorkan), atau ?token= (lama).
+  const hashParams=new URLSearchParams(location.hash.replace(/^#/,''));
+  const queryParams=new URLSearchParams(location.search);
+  const initial=hashParams.get('token')||queryParams.get('token')||'';
+  if(!prefill(initial))$('token').value='';
+  if(queryParams.has('token')){try{
+    history.replaceState(null,'',location.pathname+(location.hash||('#token='+encodeURIComponent(initial))));
+  }catch(_){}}
+  const API=String(window.RG_GAS_EXEC_URL||'').trim().replace(/\/$/,'');
+  function callApi(action,payload={}){
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec\/?$/.test(API))
+      return Promise.reject(new Error('URL Apps Script belum dikonfigurasi. Hubungi pentadbir.'));
+    if(!['redeem','status','member_link','ping'].includes(action))
+      return Promise.reject(new Error('Tindakan tidak dibenarkan.'));
+    const token=String(payload.token||'').trim().toUpperCase();
+    if((action==='redeem'||action==='status')&&!pattern.test(token))
+      return Promise.reject(new Error('Format token tidak sah.'));
+    return new Promise((resolve,reject)=>{
+      // Identiti fungsi callback sekali guna, bukan kunci keselamatan.
+      const bytes=new Uint8Array(14);crypto.getRandomValues(bytes);
+      const name='__rgcb_'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      const request=new URLSearchParams({rg_jsonp:'v1',action,callback:name,
+        _:String(Date.now())});
+      if(token)request.set('token',token);
+      const script=document.createElement('script');
+      script.async=true;
+      script.referrerPolicy='no-referrer';
+      let ended=false;
+      const cleanup=()=>{if(ended)return false;ended=true;clearTimeout(timeout);
+        delete window[name];script.remove();return true;};
+      const timeout=setTimeout(()=>{
+        if(cleanup())reject(new Error('Sambungan mengambil masa terlalu lama. Cuba semula.'));
+      },30000);
+      window[name]=data=>{
+        if(!cleanup())return;
+        if(!data||typeof data.ok!=='boolean')reject(new Error('Respons sistem tidak sah.'));
+        else resolve(data);
+      };
+      script.onerror=()=>{if(cleanup())reject(new Error('Gagal menghubungi Google Apps Script. Semak deployment /exec.'));};
+      script.onload=()=>{if(cleanup())reject(new Error('Tiada respons API. Semak Code.gs dan RGGitHubApi.gs.'));};
+      script.src=API+'?'+request.toString();
+      document.head.appendChild(script);
+    });
+  }
+  function friendlyError(err){return String(err&&err.message||'Sambungan gagal. Cuba semula.');}
+
+  function showLink(token,group){
+    if(!validInvite(group)){setError('Pautan Telegram tidak sah. Hubungi Leader.');return;}
+    $('portalHome').hidden=true;$('joinPortal').hidden=false;
+    activeToken=token;groupInvite=group;
+    $('groupLink').href=group;
+    $('entry').hidden=true;$('vault').hidden=false;$('error').hidden=true;
+    $('intro').textContent='Satu permohonan sahaja diperlukan untuk mengakses Vault.';
+    // Store link in this tab only. Reopening page does NOT redeem token again.
+    try{sessionStorage.setItem('vault_v5_'+token,group);sessionStorage.setItem('rg_vault_last_token',token);}catch(_){}
+    refreshStatus();
+    if(!timer)timer=setInterval(()=>{if(!document.hidden&&!$('joinPortal').hidden)refreshStatus();},8000);
+  }
+  function label(status){
+    if(status==='REQUESTED')return ['✓ Permohonan diterima','good'];
+    if(status==='APPROVED')return ['✓ Keahlian diluluskan','good'];
+    if(status==='EXPIRED')return ['✕ Tempoh permohonan tamat','bad'];
+    return ['⏳ Menunggu permohonan','wait'];
+  }
+  function displayStatus(out){
+    if(!out||!out.ok){setError(out&&out.message||'Gagal mendapatkan status.');return;}
+    $('error').hidden=true;
+    const group=String(out.group||'PENDING');
+    const status=label(group);
+    $('groupStatus').textContent=status[0];
+    $('groupStatus').className='status '+status[1];
+    // Verified milestones, NOT a prediction of elapsed time: 0 -> 50 -> 100.
+    const n=(group==='REQUESTED'||group==='APPROVED')?1:0;
+    const percentage=out.completed?100:(group==='REQUESTED'?50:0);
+    $('count').textContent=n+'/1 permohonan diterima • Butang aktif pada 100%';
+    $('percent').textContent=percentage+'%';
+    $('progress').setAttribute('aria-valuenow',String(percentage));
+    $('bar').style.width=percentage+'%';
+    $('bar').classList.toggle('loading',percentage>0&&percentage<100&&!out.expired);
+    $('groupLink').className='action '+(group==='PENDING'?'':'done');
+    $('groupLink').textContent=group==='PENDING'?'Buka Sales & Marketing Vault':'Permohonan Vault direkodkan';
+    if(group==='REQUESTED')$('tip').textContent='✅ Permohonan diterima. Bot sedang meluluskan keahlian...';
+    else if(out.completed)$('tip').textContent='🎉 Selesai! Keahlian Vault telah diluluskan.';
+    else $('tip').textContent='Buka Sales & Marketing Vault dan pilih Request to Join.';
+    $('complete').hidden=!out.completed;
+    $('requestHint').hidden=!!out.completed;
+    $('vaultNote').hidden=!!out.completed;
+    $('tip').hidden=!!out.completed;
+    const view=$('viewTelegram');
+    if(out.completed){
+      view.href='tg://chats/search'; // Existing V4 deep link preserved.
+      view.className='action unlocked';
+      view.removeAttribute('aria-disabled');
+      view.removeAttribute('tabindex');
+      view.setAttribute('target','_top');
+      view.textContent='✓ Lihat Telegram';
+      $('unlockHint').textContent='Keahlian diluluskan. Tekan untuk membuka Telegram.';
+      $('groupLink').hidden=true;
+      clearInterval(timer);timer=null;
+    }else{
+      view.removeAttribute('href');
+      view.className='action locked';
+      view.setAttribute('aria-disabled','true');
+      view.setAttribute('tabindex','-1');
+      view.textContent='🔒 Lihat Telegram — Menunggu 100%';
+      $('unlockHint').textContent='Lengkapkan permohonan Vault untuk mengaktifkan butang.';
+    }
+    if(out.expired&&!out.completed){
+      $('tip').textContent='Tempoh pautan tamat. Minta token baharu daripada Leader.';
+      $('unlockHint').textContent='Akses belum lengkap. Sila dapatkan token baharu.';
+      $('groupLink').className='action done';
+      $('groupLink').removeAttribute('href');
+      $('bar').classList.remove('loading');
+      clearInterval(timer);timer=null;
+    }
+  }
+  function refreshStatus(){
+    if(!activeToken||polling)return;
+    polling=true;
+    callApi('status',{token:activeToken}).then(displayStatus)
+      .catch(()=>setError('Sambungan status terganggu. Sistem akan mencuba semula secara automatik.'))
+      .finally(()=>{polling=false;});
+  }
+  $('entry').addEventListener('submit',e=>{
+    e.preventDefault();$('error').hidden=true;
+    const token=String($('token').value||'').trim().toUpperCase();
+    if(!pattern.test(token)){setError('Format token tidak sah.');return;}
+    $('confirm').disabled=true;$('confirm').textContent='Menyemak token...';
+    callApi('redeem',{token}).then(out=>{
+      if(!out||!out.ok){setError(out&&out.message||'Token gagal disahkan.');return;}
+      showLink(token,out.group);
+    }).catch(err=>setError(friendlyError(err)))
+      .finally(()=>{$('confirm').disabled=false;$('confirm').textContent='Sahkan token';});
+  });
+  window.addEventListener('focus',()=>{if(!$('joinPortal').hidden)refreshStatus();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('joinPortal').hidden)refreshStatus();});
+  // Paparan utama baharu hanya menukar navigasi; tidak menebus token.
+  $('startOnboard').addEventListener('click',()=>{
+    $('portalHome').hidden=true;$('joinPortal').hidden=false;
+    if(activeToken)refreshStatus();
+  });
+  $('backHome').addEventListener('click',()=>{
+    $('joinPortal').hidden=true;$('portalHome').hidden=false;
+  });
+  // Pautan ahli hanyalah pautan mesej kumpulan peribadi, BUKAN invite link.
+  callApi('member_link').then(function(out){
+    const link=$('memberLink'), note=$('memberStatus');
+    if(out&&out.ok&&/^https:\/\/t\.me\/c\/[0-9]+\/[0-9]+(?:\/[0-9]+)?(?:\?[A-Za-z0-9=&:._-]+)?$/.test(String(out.url||''))){
+      link.href=out.url;link.classList.remove('disabled');
+      link.removeAttribute('aria-disabled');link.removeAttribute('tabindex');
+      note.textContent='Ahli sedia ada tidak perlu memasukkan token lagi.';
+    }else{
+      note.textContent='Pautan ahli belum disediakan. Sila hubungi Leader buat masa ini.';
+    }
+  }).catch(function(){
+    $('memberStatus').textContent='Pautan ahli tidak dapat dimuatkan. Sila cuba buka semula.';
+  });
+  // Resume from SAME browser tab after navigating to Telegram.
+  let startToken=String($('token').value||'').trim().toUpperCase();
+  if(!startToken)try{startToken=sessionStorage.getItem('rg_vault_last_token')||'';}catch(_){}
+  if(pattern.test(startToken))try{
+    const saved=sessionStorage.getItem('vault_v5_'+startToken);
+    if(validInvite(saved))showLink(startToken,saved);
+    else {
+      // Transitional recovery: V4 stored both links. Resume ONLY its Group link.
+      const old=JSON.parse(sessionStorage.getItem('vault_v4_'+startToken)||'null');
+      if(old&&validInvite(old.group))showLink(startToken,old.group);
+    }
+  }catch(_){}
+
+})();
+</script>
+</body>
+</html>
