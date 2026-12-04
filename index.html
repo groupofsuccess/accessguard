@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow,noarchive">
+<title>RG Access Guard | Sales &amp; Marketing Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#162b3a;background:#f4f7fa;color-scheme:light}
 *{box-sizing:border-box}body{margin:0;padding:18px}main{max-width:490px;margin:26px auto;background:#fff;border:1px solid #e0e9ef;border-radius:20px;padding:24px;box-shadow:0 12px 38px #12283b14}
@@ -50,22 +56,50 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
 .back-home{width:auto;background:transparent;border:0;color:#8a334d;padding:3px 0 14px;font-size:12px;text-align:left;font-weight:650;cursor:pointer}
 #joinPortal .progress-pct{color:#9b2746}
 @media(max-width:430px){.portal-home{padding:23px 19px}.portal-option{padding:15px}main#joinPortal{padding:20px}}
+
+/* RG Access Guard — shared visual system, presentation only (v9).
+   Font, border, radius, spacing and colors match Kick-Start's access gateway. */
+:root{--rg-guard-bg:#f6f7fa;--rg-guard-ink:#28222a;--rg-guard-muted:#746b73;--rg-guard-accent:#a51f36;--rg-guard-edge:#e8dfe2;--rg-guard-shadow:0 17px 40px #41253210;}
+
+/* Shared Kick-Start login visual: keep token / Vault logic untouched. */
+html{background:var(--rg-guard-bg)}
+body{background:var(--rg-guard-bg);color:var(--rg-guard-ink);font-family:'Google Sans','Google Sans Flex',Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;padding:14px 12px}
+.portal-home,main#joinPortal{box-sizing:border-box;max-width:540px;width:min(540px,100%);margin:7vh auto 30px;background:#fff;border:1px solid var(--rg-guard-edge);border-radius:22px;box-shadow:var(--rg-guard-shadow);padding:30px;color:var(--rg-guard-ink)}
+.portal-eyebrow{display:block;color:#9d2344;font-size:11px;letter-spacing:.15em;font-weight:800;text-transform:uppercase}
+.portal-home h1,main#joinPortal h1{font-size:27px;line-height:1.2;letter-spacing:-.7px;margin:17px 0 12px;color:var(--rg-guard-ink)}
+.portal-lead,main#joinPortal p{font-size:14px;line-height:1.68;color:var(--rg-guard-muted)}
+.portal-lead{margin-bottom:24px}
+.portal-option,.portal-option.primary{padding:0;border:none;border-radius:0;background:#fff;margin-top:0}
+.portal-option-label{font-weight:750;font-size:14px;color:var(--rg-guard-ink);margin:0 0 6px}
+.portal-option-desc{font-size:13px;color:var(--rg-guard-muted);line-height:1.65;margin:0 0 12px}
+.portal-cta,button:not(.back-home),main#joinPortal .action{border-radius:11px;padding:15px 14px;font-weight:750;font-size:15px;min-height:48px;background:var(--rg-guard-accent);color:#fff}
+.portal-cta.secondary{background:#f8f1f3;color:#78253e;border:0}
+.portal-feedback,.portal-footnote{font-size:12px;line-height:1.72;color:#847984}
+.portal-separator{font-size:11px;color:#9b8b95;margin:23px 0 19px}
+.portal-separator:before,.portal-separator:after{background:#ebdfe4}
+.portal-option:last-of-type{padding-top:0}
+.portal-home a:focus-visible,.portal-home button:focus-visible,main#joinPortal a:focus-visible,main#joinPortal button:focus-visible{outline:3px solid #e7b1be;outline-offset:2px}
+main#joinPortal .tag{background:transparent;color:#9d2344;font-weight:800;font-size:11px;letter-spacing:.15em;padding:0;border-radius:0}
+main#joinPortal input{font:600 14px ui-monospace,monospace;border-color:#ded5dc;padding:13px;border-radius:11px}
+main#joinPortal button.back-home{font-size:12px;min-height:unset;padding:0 0 18px;color:#78253e;background:transparent}
+main#joinPortal button#confirm{background:#a51f36}
+main#joinPortal #groupLink{background:#a51f36}
+main#joinPortal .action.unlocked{background:#16804f}
+main#joinPortal .action.done{background:#dff4e8;color:#1c744a}
+main#joinPortal .progress-pct{color:#9b2746}
+@media(max-width:560px){.portal-home,main#joinPortal{margin:5vh auto 20px;padding:23px 19px}.portal-home h1,main#joinPortal h1{font-size:24px}}
 </style>
 </head>
 <body>
 <section id="portalHome" class="portal-home" aria-labelledby="portalTitle">
-  <div class="portal-brand">
-    <div class="portal-monogram" aria-hidden="true">RG</div>
-    <div class="portal-brand-copy"><strong>RG ACCESS GUARD</strong><span>Rich Group · Member Access</span></div>
-  </div>
-  <span class="portal-eyebrow">Akses Telegram</span>
+  <span class="portal-eyebrow">RG · ACCESS GUARD</span>
   <h1 id="portalTitle">Sales &amp; Marketing Vault</h1>
   <p class="portal-lead">Ruang eksklusif ahli Rich Group. Pilih cara untuk membuka Vault mengikut status keahlian anda.</p>
   <section class="portal-option primary" aria-label="Ahli sedia ada">
     <strong class="portal-option-label">Sudah menjadi ahli?</strong>
     <p class="portal-option-desc">Buka terus Sales &amp; Marketing Vault menggunakan akaun Telegram yang telah menjadi ahli.</p>
-    <a id="memberLink" class="portal-cta disabled" aria-disabled="true" tabindex="-1" target="_blank" rel="noopener noreferrer">Buka Telegram Vault</a>
-    <p class="portal-feedback" id="memberStatus" role="status" aria-live="polite">Menyediakan pautan ahli…</p>
+    <a id="memberLink" class="portal-cta" href="https://t.me/c/4313656558/74/75" target="_blank" rel="noopener noreferrer">Buka Telegram Vault</a>
+    <p class="portal-feedback" id="memberStatus" role="status" aria-live="polite">Pautan ini hanya boleh dibuka oleh ahli Telegram Vault.</p>
   </section>
   <div class="portal-separator">ATAU</div>
   <section class="portal-option" aria-label="Ejen baharu">
@@ -262,19 +296,9 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
   $('backHome').addEventListener('click',()=>{
     $('joinPortal').hidden=true;$('portalHome').hidden=false;
   });
-  // Pautan ahli hanyalah pautan mesej kumpulan peribadi, BUKAN invite link.
-  callApi('member_link').then(function(out){
-    const link=$('memberLink'), note=$('memberStatus');
-    if(out&&out.ok&&/^https:\/\/t\.me\/c\/[0-9]+\/[0-9]+(?:\/[0-9]+)?(?:\?[A-Za-z0-9=&:._-]+)?$/.test(String(out.url||''))){
-      link.href=out.url;link.classList.remove('disabled');
-      link.removeAttribute('aria-disabled');link.removeAttribute('tabindex');
-      note.textContent='Ahli sedia ada tidak perlu memasukkan token lagi.';
-    }else{
-      note.textContent='Pautan ahli belum disediakan. Sila hubungi Leader buat masa ini.';
-    }
-  }).catch(function(){
-    $('memberStatus').textContent='Pautan ahli tidak dapat dimuatkan. Sila cuba buka semula.';
-  });
+  // Pautan mesej tetap, BUKAN jemputan atau pemberian keahlian.
+  // Telegram sendiri menentukan sama ada pemilik akaun dibenarkan membukanya.
+  // Tidak perlu memanggil Apps Script untuk mengaktifkan butang ahli sedia ada.
   // Resume from SAME browser tab after navigating to Telegram.
   let startToken=String($('token').value||'').trim().toUpperCase();
   if(!startToken)try{startToken=sessionStorage.getItem('rg_vault_last_token')||'';}catch(_){}
