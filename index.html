@@ -62,7 +62,7 @@ main#joinPortal{margin:clamp(14px,4vh,40px) auto;border-color:#ece1e5;box-shadow
 :root{--rg-guard-bg:#f6f7fa;--rg-guard-ink:#28222a;--rg-guard-muted:#746b73;--rg-guard-accent:#a51f36;--rg-guard-edge:#e8dfe2;--rg-guard-shadow:0 17px 40px #41253210;}
 
 /* Shared Kick-Start login visual: keep token / Vault logic untouched. */
-html{background:var(--rg-guard-bg)}
+:root{background:var(--rg-guard-bg)}
 body{background:var(--rg-guard-bg);color:var(--rg-guard-ink);font-family:'Google Sans','Google Sans Flex',Arial,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;padding:14px 12px}
 .portal-home,main#joinPortal{box-sizing:border-box;max-width:540px;width:min(540px,100%);margin:7vh auto 30px;background:#fff;border:1px solid var(--rg-guard-edge);border-radius:22px;box-shadow:var(--rg-guard-shadow);padding:30px;color:var(--rg-guard-ink)}
 .portal-eyebrow{display:block;color:#9d2344;font-size:11px;letter-spacing:.15em;font-weight:800;text-transform:uppercase}
@@ -162,6 +162,29 @@ main#joinPortal .progress-pct{color:#9b2746}
     history.replaceState(null,'',location.pathname+(location.hash||('#token='+encodeURIComponent(initial))));
   }catch(_){}}
   const API=String(window.RG_GAS_EXEC_URL||'').trim().replace(/\/$/,'');
+  async function readCallback(url, cb, timeout=15000){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),timeout);
+    try{
+      const response=await fetch(url.toString(),{
+        method:'GET',mode:'cors',credentials:'omit',redirect:'follow',
+        cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal
+      });
+      if(!response.ok)throw new Error('Backend Google mengembalikan HTTP '+response.status+'.');
+      const text=(await response.text()).trim();
+      const prefix=cb+'(';
+      if(!text.startsWith(prefix)||!text.endsWith(');'))
+        throw new Error('Format respons backend tidak sah. Semak deployment /exec.');
+      let data;
+      try{data=JSON.parse(text.slice(prefix.length,-2));}
+      catch(_){throw new Error('Data respons backend tidak sah.');}
+      return data;
+    }catch(err){
+      if(err&&err.name==='AbortError')throw new Error('Sambungan backend mengambil masa terlalu lama.');
+      if(err instanceof TypeError)throw new Error('Fetch tanpa kuki gagal. Semak CORS, rangkaian atau pengalihan Google dalam tab Network.');
+      throw err;
+    }finally{clearTimeout(timer);}
+  }
   function callApi(action,payload={}){
     if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec\/?$/.test(API))
       return Promise.reject(new Error('URL Apps Script belum dikonfigurasi. Hubungi pentadbir.'));
@@ -170,31 +193,13 @@ main#joinPortal .progress-pct{color:#9b2746}
     const token=String(payload.token||'').trim().toUpperCase();
     if((action==='redeem'||action==='status')&&!pattern.test(token))
       return Promise.reject(new Error('Format token tidak sah.'));
-    return new Promise((resolve,reject)=>{
-      // Identiti fungsi callback sekali guna, bukan kunci keselamatan.
-      const bytes=new Uint8Array(14);crypto.getRandomValues(bytes);
-      const name='__rgcb_'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-      const request=new URLSearchParams({rg_jsonp:'v1',action,callback:name,
-        _:String(Date.now())});
-      if(token)request.set('token',token);
-      const script=document.createElement('script');
-      script.async=true;
-      script.referrerPolicy='no-referrer';
-      let ended=false;
-      const cleanup=()=>{if(ended)return false;ended=true;clearTimeout(timeout);
-        delete window[name];script.remove();return true;};
-      const timeout=setTimeout(()=>{
-        if(cleanup())reject(new Error('Sambungan mengambil masa terlalu lama. Cuba semula.'));
-      },30000);
-      window[name]=data=>{
-        if(!cleanup())return;
-        if(!data||typeof data.ok!=='boolean')reject(new Error('Respons sistem tidak sah.'));
-        else resolve(data);
-      };
-      script.onerror=()=>{if(cleanup())reject(new Error('Gagal menghubungi Google Apps Script. Semak deployment /exec.'));};
-      script.onload=()=>{if(cleanup())reject(new Error('Tiada respons API. Semak Code.gs dan RGGitHubApi.gs.'));};
-      script.src=API+'?'+request.toString();
-      document.head.appendChild(script);
+    const bytes=new Uint8Array(14);crypto.getRandomValues(bytes);
+    const name='__rgcb_'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+    const request=new URLSearchParams({rg_jsonp:'v1',action,callback:name,_:String(Date.now())});
+    if(token)request.set('token',token);
+    return readCallback(API+'?'+request.toString(),name,30000).then(data=>{
+      if(!data||typeof data.ok!=='boolean')throw new Error('Respons sistem tidak sah.');
+      return data;
     });
   }
   function friendlyError(err){return String(err&&err.message||'Sambungan gagal. Cuba semula.');}
